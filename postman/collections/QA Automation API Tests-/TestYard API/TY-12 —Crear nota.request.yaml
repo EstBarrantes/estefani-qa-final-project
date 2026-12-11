@@ -1,0 +1,48 @@
+$kind: http-request
+url: "{{base_url}}/api/notes"
+method: POST
+headers:
+  - key: X-Sandbox
+    value: "{{sandbox_id}}"
+    disabled: false
+  - key: ""
+    value: ""
+    disabled: true
+body:
+  type: json
+  content: "{\r
+
+    \  \"title\": \"Nota de prueba QA\",\r
+
+    \  \"description\": \"Nota creada para probar la API\",\r
+
+    \  \"category\": \"Work\"\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"TY-12 —Crear nota\", function () {\r
+
+      \    pm.response.to.have.status(201);\r
+
+      \r
+
+      \    const nota = pm.response.json().data;\r
+
+      \r
+
+      \    pm.expect(nota.id).to.be.a(\"number\");\r
+
+      \    pm.expect(nota.title).to.equal(\"Nota de prueba QA\");\r
+
+      \r
+
+      \    pm.environment.set(\"note_id\", String(nota.id));\r
+
+      });"
+    language: text/javascript
+order: 11854

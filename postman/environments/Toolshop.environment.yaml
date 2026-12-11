@@ -1,0 +1,16 @@
+name: Toolshop
+values:
+  - key: base_url
+    value: ''
+  - key: token
+    value: ''
+  - key: product_id
+    value: ''
+  - key: product_name
+    value: ''
+  - key: brand_id
+    value: ''
+  - key: brand_name
+    value: ''
+  - key: category_id
+    value: ''

@@ -1,0 +1,29 @@
+$kind: http-request
+url: "{{base_url}}/users/login"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"email\": \"cuenta-inexistente@example.test\",\r
+
+    \  \"password\": \"password-incorrecto\"\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"TS-07 - Rechazar credenciales incorrectas\", function () {\r
+
+      \    pm.response.to.have.status(401);\r
+
+      \r
+
+      \    const respuesta = pm.response.json();\r
+
+      \r
+
+      \    pm.expect(respuesta).to.not.have.property(\"access_token\");\r
+
+      });"
+    language: text/javascript
+order: 7000

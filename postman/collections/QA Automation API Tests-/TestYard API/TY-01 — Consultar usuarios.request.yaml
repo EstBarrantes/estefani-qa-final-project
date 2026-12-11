@@ -1,0 +1,26 @@
+$kind: http-request
+url: "{{base_url}}/api/users"
+method: GET
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"TY-01 - Consultar usuarios del sandbox\", function () {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      \r
+
+      \    const respuesta = pm.response.json();\r
+
+      \r
+
+      \    pm.expect(respuesta.success).to.equal(true);\r
+
+      \    pm.expect(respuesta.data).to.be.an(\"array\");\r
+
+      \    pm.expect(respuesta.page).to.be.a(\"number\");\r
+
+      \    pm.expect(respuesta.total).to.be.a(\"number\");\r
+
+      });"
+    language: text/javascript
+order: 1000

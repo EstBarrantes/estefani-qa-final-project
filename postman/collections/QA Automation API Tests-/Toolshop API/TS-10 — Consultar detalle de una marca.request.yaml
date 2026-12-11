@@ -1,0 +1,28 @@
+$kind: http-request
+url: "{{base_url}}/brands/{{brand_id}}"
+method: GET
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"TS-10 - Consultar detalle de marca\", function () {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      \r
+
+      \    const marca = pm.response.json();\r
+
+      \r
+
+      \    pm.expect(String(marca.id))\r
+
+      \        .to.equal(pm.environment.get(\"brand_id\"));\r
+
+      \r
+
+      \    pm.expect(marca.name)\r
+
+      \        .to.equal(pm.environment.get(\"brand_name\"));\r
+
+      });"
+    language: text/javascript
+order: 10000

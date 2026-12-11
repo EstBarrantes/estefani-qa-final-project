@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{base_url}}/api/users/{{user_id}}"
+method: GET
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"TY-06 - El usuario eliminado no existe\", function () {\r
+
+      \    pm.response.to.have.status(404);\r
+
+      \r
+
+      \    const respuesta = pm.response.json();\r
+
+      \r
+
+      \    pm.expect(respuesta.success).to.equal(false);\r
+
+      \    pm.expect(respuesta.message).to.equal(\"User not found\");\r
+
+      });"
+    language: text/javascript
+order: 6000

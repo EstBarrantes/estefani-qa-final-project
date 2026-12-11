@@ -1,0 +1,37 @@
+$kind: http-request
+url: "{{base_url}}/api/auth/login"
+method: POST
+headers:
+  X-Sandbox: "{{sandbox_id}}"
+body:
+  type: json
+  content: "{\r
+
+    \  \"email\": \"practice@testyard.dev\",\r
+
+    \  \"password\": \"SecretPass1!\"\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"TY-10 - Iniciar sesión\", function () {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      \r
+
+      \    const datos = pm.response.json().data;\r
+
+      \r
+
+      \    pm.expect(datos.token).to.be.a(\"string\").and.not.empty;\r
+
+      \    pm.expect(datos.expiresInSeconds).to.be.a(\"number\").above(0);\r
+
+      \r
+
+      \    pm.environment.set(\"token\", datos.token);\r
+
+      });"
+    language: text/javascript
+order: 10000

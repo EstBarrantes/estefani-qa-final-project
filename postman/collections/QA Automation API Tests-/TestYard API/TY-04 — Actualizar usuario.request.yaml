@@ -1,0 +1,29 @@
+$kind: http-request
+url: "{{base_url}}/api/users/{{user_id}}"
+method: PATCH
+body:
+  type: json
+  content: "{\r
+
+    \  \"job\": \"Senior Tester\"\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"TY-04 - Actualizar usuario\", function () {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      \r
+
+      \    const usuario = pm.response.json().data;\r
+
+      \r
+
+      \    pm.expect(String(usuario.id)).to.equal(pm.environment.get(\"user_id\"));\r
+
+      \    pm.expect(usuario.job).to.equal(\"Senior Tester\");\r
+
+      });"
+    language: text/javascript
+order: 4000

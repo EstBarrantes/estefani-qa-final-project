@@ -1,0 +1,28 @@
+$kind: http-request
+url: "{{base_url}}/categories/tree/{{category_id}}"
+method: GET
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"TS-09 - Consultar detalle del árbol de categoría\", function () {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      \r
+
+      \    const categoria = pm.response.json();\r
+
+      \r
+
+      \    pm.expect(String(categoria.id))\r
+
+      \        .to.equal(pm.environment.get(\"category_id\"));\r
+
+      \r
+
+      \    pm.expect(categoria.name).to.be.a(\"string\").and.not.empty;\r
+
+      \    pm.expect(categoria.sub_categories).to.be.an(\"array\");\r
+
+      });"
+    language: text/javascript
+order: 9000

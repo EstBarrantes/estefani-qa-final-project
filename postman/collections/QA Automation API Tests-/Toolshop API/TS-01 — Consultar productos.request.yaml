@@ -1,0 +1,36 @@
+$kind: http-request
+url: "{{base_url}}/products"
+method: GET
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"TS-01 - Consultar catálogo de productos\", function () {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      \r
+
+      \    const respuesta = pm.response.json();\r
+
+      \r
+
+      \    pm.expect(respuesta.data).to.be.an(\"array\").that.is.not.empty;\r
+
+      \r
+
+      \    const producto = respuesta.data[0];\r
+
+      \r
+
+      \    pm.expect(producto.id).to.exist;\r
+
+      \    pm.expect(producto.name).to.be.a(\"string\").and.not.empty;\r
+
+      \r
+
+      \    pm.environment.set(\"product_id\", String(producto.id));\r
+
+      \    pm.environment.set(\"product_name\", producto.name);\r
+
+      });"
+    language: text/javascript
+order: 1000

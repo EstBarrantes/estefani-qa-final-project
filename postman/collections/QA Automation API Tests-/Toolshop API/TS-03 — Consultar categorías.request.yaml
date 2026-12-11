@@ -1,0 +1,30 @@
+$kind: http-request
+url: "{{base_url}}/categories"
+method: GET
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"TS-03 - Consultar categorías\", function () {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      \r
+
+      \    const categorias = pm.response.json();\r
+
+      \r
+
+      \    pm.expect(categorias).to.be.an(\"array\").that.is.not.empty;\r
+
+      \r
+
+      \    categorias.forEach(function (categoria) {\r
+
+      \        pm.expect(categoria.id).to.exist;\r
+
+      \        pm.expect(categoria.name).to.be.a(\"string\").and.not.empty;\r
+
+      \    });\r
+
+      });"
+    language: text/javascript
+order: 3000

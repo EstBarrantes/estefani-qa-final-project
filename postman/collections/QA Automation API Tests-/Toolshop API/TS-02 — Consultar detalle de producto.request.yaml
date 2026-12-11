@@ -1,0 +1,28 @@
+$kind: http-request
+url: "{{base_url}}/products/{{product_id}}"
+method: GET
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"TS-02 - Consultar detalle de producto\", function () {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      \r
+
+      \    const producto = pm.response.json();\r
+
+      \r
+
+      \    pm.expect(String(producto.id))\r
+
+      \        .to.equal(pm.environment.get(\"product_id\"));\r
+
+      \r
+
+      \    pm.expect(producto.name)\r
+
+      \        .to.equal(pm.environment.get(\"product_name\"));\r
+
+      });"
+    language: text/javascript
+order: 2000

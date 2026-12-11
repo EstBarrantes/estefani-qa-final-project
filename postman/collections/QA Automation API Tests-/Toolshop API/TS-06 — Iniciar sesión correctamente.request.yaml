@@ -1,0 +1,29 @@
+$kind: http-request
+url: "{{base_url}}/users/login"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"email\": \"customer@practicesoftwaretesting.com\",\r
+
+    \  \"password\": \"welcome01\"\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: |
+      pm.test("TS-06 - Iniciar sesión correctamente", function () {
+          pm.response.to.have.status(200);
+          pm.response.to.be.json;
+
+          const respuesta = pm.response.json();
+
+          pm.expect(respuesta.access_token).to.be.a("string").and.not.empty;
+          pm.expect(respuesta.token_type).to.equal("Bearer");
+          pm.expect(respuesta.expires_in).to.be.a("number").above(0);
+
+          pm.environment.set("token", respuesta.access_token);
+      });
+    language: text/javascript
+order: 6000

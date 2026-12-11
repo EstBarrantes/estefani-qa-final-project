@@ -1,0 +1,41 @@
+$kind: http-request
+url: "{{base_url}}/products/search?q={{product_name}}"
+method: GET
+queryParams:
+  - key: q
+    value: "{{product_name}}"
+    disabled: false
+    description: ""
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"TS-05 - Buscar un producto conocido\", function () {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      \r
+
+      \    const respuesta = pm.response.json();\r
+
+      \    const idEsperado = pm.environment.get(\"product_id\");\r
+
+      \r
+
+      \    pm.expect(respuesta.data).to.be.an(\"array\");\r
+
+      \r
+
+      \    const encontrado = respuesta.data.some(function (producto) {\r
+
+      \        return String(producto.id) === idEsperado;\r
+
+      \    });\r
+
+      \r
+
+      \    pm.expect(encontrado, \"El producto debe aparecer en la búsqueda\")\r
+
+      \        .to.equal(true);\r
+
+      });"
+    language: text/javascript
+order: 5000

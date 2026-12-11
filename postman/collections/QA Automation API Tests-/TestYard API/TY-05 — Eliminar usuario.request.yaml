@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{base_url}}/api/users/{{user_id}}"
+method: DELETE
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"TY-05 - Eliminar usuario de prueba\", function () {\r
+
+      \    pm.response.to.have.status(204);\r
+
+      \    pm.expect(pm.response.text()).to.be.empty;\r
+
+      });"
+    language: text/javascript
+order: 5000

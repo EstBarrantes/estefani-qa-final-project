@@ -1,0 +1,41 @@
+$kind: http-request
+url: "{{base_url}}/api/users"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"name\": \"QA {{$guid}}\",\r
+
+    \  \"job\": \"Tester\"\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"TY-02 - Crear usuario\", function () {\r
+
+      \    pm.response.to.have.status(201);\r
+
+      \r
+
+      \    const respuesta = pm.response.json();\r
+
+      \    const usuario = respuesta.data;\r
+
+      \r
+
+      \    pm.expect(usuario.id).to.be.a(\"number\");\r
+
+      \    pm.expect(usuario.name).to.be.a(\"string\").and.not.empty;\r
+
+      \    pm.expect(usuario.job).to.equal(\"Tester\");\r
+
+      \r
+
+      \    pm.environment.set(\"user_id\", String(usuario.id));\r
+
+      \    pm.environment.set(\"user_name\", usuario.name);\r
+
+      });"
+    language: text/javascript
+order: 2000

@@ -1,0 +1,14 @@
+name: TestYard
+values:
+  - key: base_url
+    value: ''
+  - key: sandbox_id
+    value: ''
+  - key: token
+    value: ''
+  - key: user_id
+    value: ''
+  - key: user_name
+    value: ''
+  - key: note_id
+    value: ''

@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{base_url}}/api/health"
+method: GET
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"TY-09 - Comprobar estado de la API\", function () {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      \r
+
+      \    const respuesta = pm.response.json();\r
+
+      \r
+
+      \    pm.expect(respuesta.success).to.equal(true);\r
+
+      \    pm.expect(respuesta.data.status).to.equal(\"ok\");\r
+
+      });"
+    language: text/javascript
+order: 9000

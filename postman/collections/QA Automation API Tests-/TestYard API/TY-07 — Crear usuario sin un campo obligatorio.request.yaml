@@ -1,0 +1,29 @@
+$kind: http-request
+url: "{{base_url}}/api/users"
+method: POST
+body:
+  type: json
+  content: "{\r\n  \"job\": \"Tester\"\r\n}"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"TY-07 - Validar nombre obligatorio\", function () {\r
+
+      \    pm.response.to.have.status(400);\r
+
+      \r
+
+      \    const respuesta = pm.response.json();\r
+
+      \r
+
+      \    pm.expect(respuesta.success).to.equal(false);\r
+
+      \    pm.expect(respuesta.errors).to.be.an(\"array\");\r
+
+      \    pm.expect(respuesta.errors.some(error => error.field === \"name\"))\r
+
+      \        .to.equal(true);\r
+
+      });"
+    language: text/javascript
+order: 7000

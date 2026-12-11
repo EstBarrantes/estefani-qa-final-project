@@ -1,0 +1,35 @@
+$kind: http-request
+url: "{{base_url}}/api/notes"
+method: GET
+headers:
+  X-Sandbox: "{{sandbox_id}}"
+body:
+  type: json
+  content: ""
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"TY-13 - Consultar notas de la cuenta\", function () {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      \r
+
+      \    const notas = pm.response.json().data;\r
+
+      \    const idEsperado = pm.environment.get(\"note_id\");\r
+
+      \r
+
+      \    pm.expect(notas).to.be.an(\"array\");\r
+
+      \    pm.expect(notas.some(nota => String(nota.id) === idEsperado))\r
+
+      \        .to.equal(true);\r
+
+      });"
+    language: text/javascript
+order: 12000

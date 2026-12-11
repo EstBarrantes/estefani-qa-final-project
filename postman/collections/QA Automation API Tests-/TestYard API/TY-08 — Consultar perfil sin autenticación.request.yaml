@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{base_url}}/api/auth/profile"
+method: GET
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"TY-08 - Rechazar perfil sin autenticación\", function () {\r
+
+      \    pm.response.to.have.status(401);\r
+
+      \r
+
+      \    const respuesta = pm.response.json();\r
+
+      \r
+
+      \    pm.expect(respuesta.success).to.equal(false);\r
+
+      \    pm.expect(respuesta.message).to.be.a(\"string\").and.not.empty;\r
+
+      });"
+    language: text/javascript
+order: 8000

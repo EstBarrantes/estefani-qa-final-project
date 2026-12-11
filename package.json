@@ -1,0 +1,24 @@
+{
+  "name": "estefani-qa-final-project",
+  "version": "1.0.0",
+  "description": "Proyecto final curso QA",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/EstBarrantes/estefani-qa-final-project.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/EstBarrantes/estefani-qa-final-project/issues"
+  },
+  "homepage": "https://github.com/EstBarrantes/estefani-qa-final-project#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "newman": "^6.2.3"
+  }
+}
