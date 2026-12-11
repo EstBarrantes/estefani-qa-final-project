@@ -2,6 +2,16 @@
 workspace:
   id: 63befdb3-9b50-431e-b3e6-2b92607a817b
 
+# Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
+cloudResources:
+  collections:
+    ../postman/collections/QA Automation API Tests-: 41795599-6b0a7a21-6423-4d01-bd71-483fe1f31a7b
+  environments:
+    ../postman/environments/TestYard.environment.yaml: 41795599-8cef0d0d-37ab-4279-a927-7303bd4731df
+    ../postman/environments/Toolshop.environment.yaml: 41795599-a37f5ebb-67fc-4fe4-bd0c-09f25c5263fb
+  globals:
+    ../postman/globals/workspace.globals.yaml: 7bb3dc8b-f28b-4139-847f-76f32fab47b3
+
 # All resources in the `postman/` folder are automatically registered in Local View.
 # Point to additional files outside the `postman/` folder to register them individually. Example:
 #localResources:
