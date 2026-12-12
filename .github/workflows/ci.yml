@@ -8,7 +8,7 @@ on:
 
 jobs:
   automation-tests:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
 
     steps:
@@ -60,12 +60,52 @@ jobs:
           PLAYWRIGHT_HTML_OUTPUT_DIR: reports/playwright-api
         run: npx playwright test tests/api --config=playwright.config.js --workers=1 --output=reports/test-results-api
 
-      - name: Run Playwright UI tests
+      - name: Check out Toolshop for isolated UI tests
+        uses: actions/checkout@v6
+        with:
+          repository: testsmith-io/practice-software-testing
+          path: toolshop-app
+          persist-credentials: false
+
+      - name: Start isolated Toolshop
+        id: toolshop_setup
+        continue-on-error: true
+        working-directory: toolshop-app
+        env:
+          SPRINT: sprint5
+          DISABLE_LOGGING: "false"
+        run: |
+          docker compose -f docker-compose.prod.yml up --pull missing -d
+
+          for attempt in $(seq 1 30); do
+            if docker compose -f docker-compose.prod.yml exec -T laravel-api php artisan migrate:fresh --seed; then
+              break
+            fi
+            if [ "$attempt" -eq 30 ]; then
+              docker compose -f docker-compose.prod.yml logs --no-color
+              exit 1
+            fi
+            sleep 5
+          done
+
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://localhost:4200/ > /dev/null &&
+               curl -fsS http://localhost:8091/products > /dev/null; then
+              exit 0
+            fi
+            sleep 5
+          done
+          docker compose -f docker-compose.prod.yml logs --no-color
+          exit 1
+
+      - name: Run Playwright UI tests (TestYard hosted, Toolshop isolated)
         id: playwright_ui
         continue-on-error: true
         env:
           TOOLSHOP_EMAIL: ${{ secrets.TOOLSHOP_EMAIL }}
           TOOLSHOP_PASSWORD: ${{ secrets.TOOLSHOP_PASSWORD }}
+          TOOLSHOP_BASE_URL: http://localhost:4200
+          TOOLSHOP_API_BASE_URL: http://localhost:8091
           PLAYWRIGHT_HTML_OUTPUT_DIR: reports/playwright-ui
         run: npx playwright test tests/ui --config=playwright.config.js --workers=1 --output=reports/test-results-ui
 
@@ -85,6 +125,7 @@ jobs:
             "${{ steps.newman_testyard.outcome }}" \
             "${{ steps.newman_toolshop.outcome }}" \
             "${{ steps.playwright_api.outcome }}" \
+            "${{ steps.toolshop_setup.outcome }}" \
             "${{ steps.playwright_ui.outcome }}"; do
             if [ "$result" != "success" ]; then
               echo "At least one test suite did not pass (outcome: $result)."

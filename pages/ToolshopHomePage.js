@@ -1,3 +1,9 @@
+import {
+  TOOLSHOP_BASE_URL,
+  TOOLSHOP_API_BASE_URL,
+  assertToolshopAccessible,
+} from "./toolshopAccess.js";
+
 export class ToolshopHomePage {
   constructor(page) {
     this.page = page;
@@ -14,16 +20,24 @@ export class ToolshopHomePage {
   }
 
   waitForProductsResponse(pathname = "/products") {
+    const expected = new URL(pathname, TOOLSHOP_API_BASE_URL);
     return this.page.waitForResponse((response) => {
       const url = new URL(response.url());
-      return url.hostname === "api.practicesoftwaretesting.com" && url.pathname === pathname;
+      return url.origin === expected.origin && url.pathname === expected.pathname;
     });
   }
 
   async open() {
     const responsePromise = this.waitForProductsResponse();
-    await this.page.goto("https://practicesoftwaretesting.com/");
-    return responsePromise;
+    void responsePromise.catch(() => {});
+    await this.page.goto(TOOLSHOP_BASE_URL);
+    await assertToolshopAccessible(this.page);
+    try {
+      return await responsePromise;
+    } catch (error) {
+      await assertToolshopAccessible(this.page);
+      throw error;
+    }
   }
 
   async searchProduct(term) {
