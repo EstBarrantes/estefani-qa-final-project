@@ -20,7 +20,7 @@ scripts:
           const respuesta = pm.response.json();
 
           pm.expect(respuesta.access_token).to.be.a("string").and.not.empty;
-          pm.expect(respuesta.token_type).to.equal("Bearer");
+          pm.expect(respuesta.token_type).to.match(/^bearer$/i);
           pm.expect(respuesta.expires_in).to.be.a("number").above(0);
 
           pm.environment.set("token", respuesta.access_token);

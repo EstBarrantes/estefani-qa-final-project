@@ -1,6 +1,8 @@
 $kind: http-request
 url: "{{base_url}}/api/users/{{user_id}}"
 method: DELETE
+headers:
+  X-Sandbox: "{{sandbox_id}}"
 scripts:
   - type: afterResponse
     code: "pm.test(\"TY-05 - Eliminar usuario de prueba\", function () {\r

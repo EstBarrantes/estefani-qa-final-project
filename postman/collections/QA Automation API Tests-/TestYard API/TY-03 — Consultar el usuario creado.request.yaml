@@ -1,6 +1,8 @@
 $kind: http-request
 url: "{{base_url}}/api/users/{{user_id}}"
 method: GET
+headers:
+  X-Sandbox: "{{sandbox_id}}"
 body:
   type: json
   content: ""

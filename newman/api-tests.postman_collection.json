@@ -1,0 +1,832 @@
+{
+  "info": {
+    "name": "QA Automation API Tests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Toolshop API",
+      "item": [
+        {
+          "name": "TS-01 — Consultar productos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/products"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TS-01 - Consultar catálogo de productos\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    const respuesta = pm.response.json();",
+                  "",
+                  "    pm.expect(respuesta.data).to.be.an(\"array\").that.is.not.empty;",
+                  "",
+                  "    const producto = respuesta.data[0];",
+                  "",
+                  "    pm.expect(producto.id).to.exist;",
+                  "    pm.expect(producto.name).to.be.a(\"string\").and.not.empty;",
+                  "",
+                  "    pm.environment.set(\"product_id\", String(producto.id));",
+                  "    pm.environment.set(\"product_name\", producto.name);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TS-02 — Consultar detalle de producto",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/products/{{product_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TS-02 - Consultar detalle de producto\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    const producto = pm.response.json();",
+                  "",
+                  "    pm.expect(String(producto.id))",
+                  "        .to.equal(pm.environment.get(\"product_id\"));",
+                  "",
+                  "    pm.expect(producto.name)",
+                  "        .to.equal(pm.environment.get(\"product_name\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TS-03 — Consultar categorías",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/categories"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TS-03 - Consultar categorías\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    const categorias = pm.response.json();",
+                  "",
+                  "    pm.expect(categorias).to.be.an(\"array\").that.is.not.empty;",
+                  "",
+                  "    categorias.forEach(function (categoria) {",
+                  "        pm.expect(categoria.id).to.exist;",
+                  "        pm.expect(categoria.name).to.be.a(\"string\").and.not.empty;",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TS-04 — Consultar marcas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/brands"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TS-04 - Consultar marcas\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    const marcas = pm.response.json();",
+                  "",
+                  "    pm.expect(marcas).to.be.an(\"array\").that.is.not.empty;",
+                  "",
+                  "    const marca = marcas[0];",
+                  "",
+                  "    pm.expect(marca.id).to.exist;",
+                  "    pm.expect(marca.name).to.be.a(\"string\").and.not.empty;",
+                  "",
+                  "    pm.environment.set(\"brand_id\", String(marca.id));",
+                  "    pm.environment.set(\"brand_name\", marca.name);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TS-05 — Buscar producto",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/products/search?q={{product_name}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "products",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "{{product_name}}",
+                  "disabled": false,
+                  "description": ""
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TS-05 - Buscar un producto conocido\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    const respuesta = pm.response.json();",
+                  "    const idEsperado = pm.environment.get(\"product_id\");",
+                  "",
+                  "    pm.expect(respuesta.data).to.be.an(\"array\");",
+                  "",
+                  "    const encontrado = respuesta.data.some(function (producto) {",
+                  "        return String(producto.id) === idEsperado;",
+                  "    });",
+                  "",
+                  "    pm.expect(encontrado, \"El producto debe aparecer en la búsqueda\")",
+                  "        .to.equal(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TS-06 — Iniciar sesión correctamente",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/users/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"customer@practicesoftwaretesting.com\",\r\n  \"password\": \"welcome01\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TS-06 - Iniciar sesión correctamente\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.response.to.be.json;",
+                  "",
+                  "    const respuesta = pm.response.json();",
+                  "",
+                  "    pm.expect(respuesta.access_token).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(respuesta.token_type).to.match(/^bearer$/i);",
+                  "    pm.expect(respuesta.expires_in).to.be.a(\"number\").above(0);",
+                  "",
+                  "    pm.environment.set(\"token\", respuesta.access_token);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TS-07 — Iniciar sesión con credenciales incorrectas",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/users/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"cuenta-inexistente@example.test\",\r\n  \"password\": \"password-incorrecto\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TS-07 - Rechazar credenciales incorrectas\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "",
+                  "    const respuesta = pm.response.json();",
+                  "",
+                  "    pm.expect(respuesta).to.not.have.property(\"access_token\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TS-08 — Consultar árbol de categorías",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/categories/tree"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TS-08 - Consultar árbol de categorías\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    const categorias = pm.response.json();",
+                  "",
+                  "    pm.expect(categorias).to.be.an(\"array\").that.is.not.empty;",
+                  "",
+                  "    const categoria = categorias[0];",
+                  "",
+                  "    pm.expect(categoria.id).to.exist;",
+                  "    pm.expect(categoria.name).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(categoria.sub_categories).to.be.an(\"array\");",
+                  "",
+                  "    pm.environment.set(\"category_id\", String(categoria.id));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TS-09 — Consultar una categoría y sus subcategorías",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/categories/tree/{{category_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TS-09 - Consultar detalle del árbol de categoría\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    const categoria = pm.response.json();",
+                  "",
+                  "    pm.expect(String(categoria.id))",
+                  "        .to.equal(pm.environment.get(\"category_id\"));",
+                  "",
+                  "    pm.expect(categoria.name).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(categoria.sub_categories).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TS-10 — Consultar detalle de una marca",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/brands/{{brand_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TS-10 - Consultar detalle de marca\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    const marca = pm.response.json();",
+                  "",
+                  "    pm.expect(String(marca.id))",
+                  "        .to.equal(pm.environment.get(\"brand_id\"));",
+                  "",
+                  "    pm.expect(marca.name)",
+                  "        .to.equal(pm.environment.get(\"brand_name\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TS-11 — Consultar productos relacionados",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/products/{{product_id}}/related"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TS-11 - Consultar productos relacionados\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    const productos = pm.response.json();",
+                  "",
+                  "    pm.expect(productos).to.be.an(\"array\");",
+                  "",
+                  "    productos.forEach(function (producto) {",
+                  "        pm.expect(producto.id).to.exist;",
+                  "        pm.expect(producto.name).to.be.a(\"string\").and.not.empty;",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "TestYard API",
+      "item": [
+        {
+          "name": "TY-01 — Consultar usuarios",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Sandbox",
+                "value": "{{sandbox_id}}"
+              }
+            ],
+            "url": "{{base_url}}/api/users"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TY-01 - Consultar usuarios del sandbox\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    const respuesta = pm.response.json();",
+                  "",
+                  "    pm.expect(respuesta.success).to.equal(true);",
+                  "    pm.expect(respuesta.data).to.be.an(\"array\");",
+                  "    pm.expect(respuesta.page).to.be.a(\"number\");",
+                  "    pm.expect(respuesta.total).to.be.a(\"number\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TY-02 — Crear usuario",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Sandbox",
+                "value": "{{sandbox_id}}"
+              }
+            ],
+            "url": "{{base_url}}/api/users",
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"name\": \"QA {{$guid}}\",\r\n  \"job\": \"Tester\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TY-02 - Crear usuario\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "",
+                  "    const respuesta = pm.response.json();",
+                  "    const usuario = respuesta.data;",
+                  "",
+                  "    pm.expect(usuario.id).to.be.a(\"number\");",
+                  "    pm.expect(usuario.name).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(usuario.job).to.equal(\"Tester\");",
+                  "",
+                  "    pm.environment.set(\"user_id\", String(usuario.id));",
+                  "    pm.environment.set(\"user_name\", usuario.name);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TY-03 — Consultar el usuario creado",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Sandbox",
+                "value": "{{sandbox_id}}"
+              }
+            ],
+            "url": "{{base_url}}/api/users/{{user_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TY-03 - Consultar usuario creado\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    const usuario = pm.response.json().data;",
+                  "",
+                  "    pm.expect(String(usuario.id)).to.equal(pm.environment.get(\"user_id\"));",
+                  "    pm.expect(usuario.name).to.equal(pm.environment.get(\"user_name\"));",
+                  "    pm.expect(usuario.job).to.equal(\"Tester\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TY-04 — Actualizar usuario",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Sandbox",
+                "value": "{{sandbox_id}}"
+              }
+            ],
+            "url": "{{base_url}}/api/users/{{user_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"job\": \"Senior Tester\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TY-04 - Actualizar usuario\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    const usuario = pm.response.json().data;",
+                  "",
+                  "    pm.expect(String(usuario.id)).to.equal(pm.environment.get(\"user_id\"));",
+                  "    pm.expect(usuario.job).to.equal(\"Senior Tester\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TY-05 — Eliminar usuario",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Sandbox",
+                "value": "{{sandbox_id}}"
+              }
+            ],
+            "url": "{{base_url}}/api/users/{{user_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TY-05 - Eliminar usuario de prueba\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "    pm.expect(pm.response.text()).to.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TY-06 — Consultar usuario inexistente",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Sandbox",
+                "value": "{{sandbox_id}}"
+              }
+            ],
+            "url": "{{base_url}}/api/users/{{user_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TY-06 - El usuario eliminado no existe\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "",
+                  "    const respuesta = pm.response.json();",
+                  "",
+                  "    pm.expect(respuesta.success).to.equal(false);",
+                  "    pm.expect(respuesta.message).to.equal(\"User not found\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TY-07 — Crear usuario sin un campo obligatorio",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Sandbox",
+                "value": "{{sandbox_id}}"
+              }
+            ],
+            "url": "{{base_url}}/api/users",
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"job\": \"Tester\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TY-07 - Validar nombre obligatorio\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "",
+                  "    const respuesta = pm.response.json();",
+                  "",
+                  "    pm.expect(respuesta.success).to.equal(false);",
+                  "    pm.expect(respuesta.errors).to.be.an(\"array\");",
+                  "    pm.expect(respuesta.errors.some(error => error.field === \"name\"))",
+                  "        .to.equal(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TY-08 — Consultar perfil sin autenticación",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/auth/profile"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TY-08 - Rechazar perfil sin autenticación\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "",
+                  "    const respuesta = pm.response.json();",
+                  "",
+                  "    pm.expect(respuesta.success).to.equal(false);",
+                  "    pm.expect(respuesta.message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TY-09 — Comprobar disponibilidad de la API",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/health"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TY-09 - Comprobar estado de la API\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    const respuesta = pm.response.json();",
+                  "",
+                  "    pm.expect(respuesta.success).to.equal(true);",
+                  "    pm.expect(respuesta.data.status).to.equal(\"ok\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TY-10 — Iniciar sesión correctamente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Sandbox",
+                "value": "{{sandbox_id}}"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"practice@testyard.dev\",\r\n  \"password\": \"SecretPass1!\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TY-10 - Iniciar sesión\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    const datos = pm.response.json().data;",
+                  "",
+                  "    pm.expect(datos.token).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(datos.expiresInSeconds).to.be.a(\"number\").above(0);",
+                  "",
+                  "    pm.environment.set(\"token\", datos.token);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TY-12 —Crear nota",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Sandbox",
+                "value": "{{sandbox_id}}",
+                "disabled": false
+              },
+              {
+                "key": "",
+                "value": "",
+                "disabled": true
+              }
+            ],
+            "url": "{{base_url}}/api/notes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"title\": \"Nota de prueba QA\",\r\n  \"description\": \"Nota creada para probar la API\",\r\n  \"category\": \"Work\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TY-12 —Crear nota\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "",
+                  "    const nota = pm.response.json().data;",
+                  "",
+                  "    pm.expect(nota.id).to.be.a(\"number\");",
+                  "    pm.expect(nota.title).to.equal(\"Nota de prueba QA\");",
+                  "",
+                  "    pm.environment.set(\"note_id\", String(nota.id));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TY-13 — Consultar lista de notas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Sandbox",
+                "value": "{{sandbox_id}}"
+              }
+            ],
+            "url": "{{base_url}}/api/notes",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TY-13 - Consultar notas de la cuenta\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    const notas = pm.response.json().data;",
+                  "    const idEsperado = pm.environment.get(\"note_id\");",
+                  "",
+                  "    pm.expect(notas).to.be.an(\"array\");",
+                  "    pm.expect(notas.some(nota => String(nota.id) === idEsperado))",
+                  "        .to.equal(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="QA Automation API Tests." tests="11" time="5.705">
+  <testsuite name="Toolshop API / TS-01 — Consultar productos" id="053357bc-9ff5-4c2c-b651-408244230d55" timestamp="2026-12-12T19:46:23.662Z" tests="1" failures="0" errors="0" time="0.561">
+    <testcase name="TS-01 - Consultar catálogo de productos" time="0.561" classname="ToolshopApiTs01ConsultarProductos"/>
+  </testsuite>
+  <testsuite name="Toolshop API / TS-02 — Consultar detalle de producto" id="75227cc7-e8ab-4bb5-bed5-8e96ba6db0ba" timestamp="2026-12-12T19:46:23.662Z" tests="1" failures="0" errors="0" time="0.516">
+    <testcase name="TS-02 - Consultar detalle de producto" time="0.516" classname="ToolshopApiTs02ConsultarDetalleDeProducto"/>
+  </testsuite>
+  <testsuite name="Toolshop API / TS-03 — Consultar categorías" id="5741bd97-8702-40b1-86a1-3a1f02aa49c4" timestamp="2026-12-12T19:46:23.662Z" tests="1" failures="0" errors="0" time="0.558">
+    <testcase name="TS-03 - Consultar categorías" time="0.558" classname="ToolshopApiTs03ConsultarCategorias"/>
+  </testsuite>
+  <testsuite name="Toolshop API / TS-04 — Consultar marcas" id="0bf5a9df-85aa-47c5-913b-4c7a01eb214f" timestamp="2026-12-12T19:46:23.662Z" tests="1" failures="0" errors="0" time="0.493">
+    <testcase name="TS-04 - Consultar marcas" time="0.493" classname="ToolshopApiTs04ConsultarMarcas"/>
+  </testsuite>
+  <testsuite name="Toolshop API / TS-05 — Buscar producto" id="3f9f1de1-8172-4498-938c-a41b5b2e1c21" timestamp="2026-12-12T19:46:23.662Z" tests="1" failures="0" errors="0" time="0.493">
+    <testcase name="TS-05 - Buscar un producto conocido" time="0.493" classname="ToolshopApiTs05BuscarProducto"/>
+  </testsuite>
+  <testsuite name="Toolshop API / TS-06 — Iniciar sesión correctamente" id="3f600b37-9a07-4df8-8b63-dc243e69c037" timestamp="2026-12-12T19:46:23.662Z" tests="1" failures="0" errors="0" time="0.565">
+    <testcase name="TS-06 - Iniciar sesión correctamente" time="0.565" classname="ToolshopApiTs06IniciarSesionCorrectamente"/>
+  </testsuite>
+  <testsuite name="Toolshop API / TS-07 — Iniciar sesión con credenciales incorrectas" id="a02069ab-e827-4057-b287-03d70b4b713b" timestamp="2026-12-12T19:46:23.662Z" tests="1" failures="0" errors="0" time="0.483">
+    <testcase name="TS-07 - Rechazar credenciales incorrectas" time="0.483" classname="ToolshopApiTs07IniciarSesionConCredencialesIncorrectas"/>
+  </testsuite>
+  <testsuite name="Toolshop API / TS-08 — Consultar árbol de categorías" id="93028b5b-65dd-4db4-807d-5dff5684826a" timestamp="2026-12-12T19:46:23.662Z" tests="1" failures="0" errors="0" time="0.518">
+    <testcase name="TS-08 - Consultar árbol de categorías" time="0.518" classname="ToolshopApiTs08ConsultarArbolDeCategorias"/>
+  </testsuite>
+  <testsuite name="Toolshop API / TS-09 — Consultar una categoría y sus subcategorías" id="a120117c-bf7a-43e1-8e4b-3f0bb1a960da" timestamp="2026-12-12T19:46:23.662Z" tests="1" failures="0" errors="0" time="0.502">
+    <testcase name="TS-09 - Consultar detalle del árbol de categoría" time="0.502" classname="ToolshopApiTs09ConsultarUnaCategoriaYSusSubcategorias"/>
+  </testsuite>
+  <testsuite name="Toolshop API / TS-10 — Consultar detalle de una marca" id="17d58896-d1b8-40b5-a2e2-085b6fb14de1" timestamp="2026-12-12T19:46:23.662Z" tests="1" failures="0" errors="0" time="0.494">
+    <testcase name="TS-10 - Consultar detalle de marca" time="0.494" classname="ToolshopApiTs10ConsultarDetalleDeUnaMarca"/>
+  </testsuite>
+  <testsuite name="Toolshop API / TS-11 — Consultar productos relacionados" id="4f199f91-3f73-479d-9abe-10e15faf34b0" timestamp="2026-12-12T19:46:23.662Z" tests="1" failures="0" errors="0" time="0.522">
+    <testcase name="TS-11 - Consultar productos relacionados" time="0.522" classname="ToolshopApiTs11ConsultarProductosRelacionados"/>
+  </testsuite>
+</testsuites>

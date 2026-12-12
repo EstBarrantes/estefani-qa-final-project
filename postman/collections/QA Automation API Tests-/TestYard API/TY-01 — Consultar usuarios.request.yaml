@@ -1,6 +1,8 @@
 $kind: http-request
 url: "{{base_url}}/api/users"
 method: GET
+headers:
+  X-Sandbox: "{{sandbox_id}}"
 scripts:
   - type: afterResponse
     code: "pm.test(\"TY-01 - Consultar usuarios del sandbox\", function () {\r
