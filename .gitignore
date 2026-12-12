@@ -162,6 +162,7 @@ vite.config.ts.timestamp-*
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
+/reports/
 
 # Local project documents
 /docs/

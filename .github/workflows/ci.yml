@@ -1,0 +1,93 @@
+name: QA Automation CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  automation-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Newman TestYard API tests
+        id: newman_testyard
+        continue-on-error: true
+        env:
+          TESTYARD_SANDBOX_ID: ${{ vars.TESTYARD_SANDBOX_ID }}
+        run: |
+          mkdir -p reports/newman
+          npx newman run newman/api-tests.postman_collection.json \
+            --folder "TestYard API" \
+            -e newman/TestYard.postman_environment.json \
+            --env-var "sandbox_id=$TESTYARD_SANDBOX_ID" \
+            --reporters cli,junit \
+            --reporter-junit-export reports/newman/testyard-results.xml
+
+      - name: Run Newman Toolshop API tests
+        id: newman_toolshop
+        continue-on-error: true
+        run: |
+          mkdir -p reports/newman
+          npx newman run newman/api-tests.postman_collection.json \
+            --folder "Toolshop API" \
+            -e newman/Toolshop.postman_environment.json \
+            --reporters cli,junit \
+            --reporter-junit-export reports/newman/toolshop-results.xml
+
+      - name: Run Playwright API tests
+        id: playwright_api
+        continue-on-error: true
+        env:
+          TESTYARD_SANDBOX_ID: ${{ vars.TESTYARD_SANDBOX_ID }}
+          PLAYWRIGHT_HTML_OUTPUT_DIR: reports/playwright-api
+        run: npx playwright test tests/api --config=playwright.config.js --workers=1 --output=reports/test-results-api
+
+      - name: Run Playwright UI tests
+        id: playwright_ui
+        continue-on-error: true
+        env:
+          TOOLSHOP_EMAIL: ${{ secrets.TOOLSHOP_EMAIL }}
+          TOOLSHOP_PASSWORD: ${{ secrets.TOOLSHOP_PASSWORD }}
+          PLAYWRIGHT_HTML_OUTPUT_DIR: reports/playwright-ui
+        run: npx playwright test tests/ui --config=playwright.config.js --workers=1 --output=reports/test-results-ui
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: qa-test-reports
+          path: reports/
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Mark job failed if a suite failed
+        if: always()
+        run: |
+          for result in \
+            "${{ steps.newman_testyard.outcome }}" \
+            "${{ steps.newman_toolshop.outcome }}" \
+            "${{ steps.playwright_api.outcome }}" \
+            "${{ steps.playwright_ui.outcome }}"; do
+            if [ "$result" != "success" ]; then
+              echo "At least one test suite did not pass (outcome: $result)."
+              exit 1
+            fi
+          done

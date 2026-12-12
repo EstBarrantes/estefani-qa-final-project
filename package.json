@@ -4,7 +4,14 @@
   "description": "Proyecto final curso QA",
   "type": "module",
   "main": "index.js",
-  "scripts": {},
+  "scripts": {
+    "test:newman": "node scripts/run-newman.mjs",
+    "test:newman:testyard": "node scripts/run-newman.mjs testyard",
+    "test:newman:toolshop": "node scripts/run-newman.mjs toolshop",
+    "test:api": "playwright test tests/api",
+    "test:ui": "playwright test tests/ui",
+    "test": "playwright test"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/EstBarrantes/estefani-qa-final-project.git"
