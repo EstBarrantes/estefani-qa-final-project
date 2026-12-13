@@ -190,7 +190,7 @@
             "url": "{{base_url}}/users/login",
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"email\": \"customer@practicesoftwaretesting.com\",\r\n  \"password\": \"welcome01\"\r\n}",
+              "raw": "{{toolshop_login_body}}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -199,6 +199,20 @@
             }
           },
           "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const email = pm.environment.get(\"TOOLSHOP_EMAIL\");",
+                  "const password = pm.environment.get(\"TOOLSHOP_PASSWORD\");",
+                  "if (!email || !password) {",
+                  "    throw new Error(\"Configura TOOLSHOP_EMAIL y TOOLSHOP_PASSWORD en el ambiente Toolshop.\");",
+                  "}",
+                  "pm.variables.set(\"toolshop_login_body\", JSON.stringify({ email, password }));"
+                ]
+              }
+            },
             {
               "listen": "test",
               "script": {

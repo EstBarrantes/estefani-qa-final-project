@@ -1,8 +1,8 @@
-import { spawnSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { config } from "dotenv";
+import newman from "newman";
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 config({ path: resolve(projectRoot, ".env"), quiet: true });
@@ -12,16 +12,21 @@ const suites = {
     folder: "TestYard API",
     environment: "TestYard.postman_environment.json",
     report: "testyard-results.xml",
+    environmentVariables: { sandbox_id: "TESTYARD_SANDBOX_ID" },
   },
   toolshop: {
     folder: "Toolshop API",
     environment: "Toolshop.postman_environment.json",
     report: "toolshop-results.xml",
+    environmentVariables: {
+      TOOLSHOP_EMAIL: "TOOLSHOP_EMAIL",
+      TOOLSHOP_PASSWORD: "TOOLSHOP_PASSWORD",
+    },
   },
 };
 
 const selection = process.argv[2] ?? "all";
-if (selection !== "all" && !(selection in suites)) {
+if (selection !== "all" && !Object.hasOwn(suites, selection)) {
   console.error("Uso: node scripts/run-newman.mjs [all|testyard|toolshop]");
   process.exit(1);
 }
@@ -32,40 +37,40 @@ mkdirSync(reportDir, { recursive: true });
 let failed = false;
 for (const name of selection === "all" ? Object.keys(suites) : [selection]) {
   const suite = suites[name];
-  if (name === "testyard" && !process.env.TESTYARD_SANDBOX_ID) {
-    console.error("TestYard: define TESTYARD_SANDBOX_ID en .env o en el entorno.");
+  const variableEntries = Object.entries(suite.environmentVariables);
+  const missingVariables = Object.values(suite.environmentVariables).filter(
+    (variable) => !process.env[variable],
+  );
+  if (missingVariables.length) {
+    console.error(
+      `${suite.folder}: define ${missingVariables.join(", ")} en .env o en el entorno.`,
+    );
     failed = true;
     continue;
   }
 
-  const args = [
-    resolve(projectRoot, "node_modules", "newman", "bin", "newman.js"),
-    "run",
-    resolve(projectRoot, "newman", "api-tests.postman_collection.json"),
-    "--folder",
-    suite.folder,
-    "-e",
-    resolve(projectRoot, "newman", suite.environment),
-  ];
-
-  if (name === "testyard") {
-    args.push("--env-var", `sandbox_id=${process.env.TESTYARD_SANDBOX_ID}`);
-  }
-
-  args.push(
-    "--reporters",
-    "cli,junit",
-    "--reporter-junit-export",
-    resolve(reportDir, suite.report),
-  );
+  const options = {
+    collection: resolve(projectRoot, "newman", "api-tests.postman_collection.json"),
+    environment: resolve(projectRoot, "newman", suite.environment),
+    folder: suite.folder,
+    workingDir: projectRoot,
+    envVar: variableEntries.map(([key, variable]) => ({
+      key,
+      value: process.env[variable],
+    })),
+    reporters: ["cli", "junit"],
+    reporter: { junit: { export: resolve(reportDir, suite.report) } },
+  };
 
   console.log(`Ejecutando Newman: ${suite.folder}`);
-  const result = spawnSync(process.execPath, args, {
-    cwd: projectRoot,
-    stdio: "inherit",
+  const passed = await new Promise((resolveRun) => {
+    newman.run(options, (error, summary) => {
+      const runError = error || summary.run.error;
+      if (runError) console.error(runError.message);
+      resolveRun(!runError && summary.run.failures.length === 0);
+    });
   });
-  if (result.error) console.error(result.error.message);
-  if (result.error || result.status !== 0) failed = true;
+  if (!passed) failed = true;
 }
 
 if (failed) process.exitCode = 1;

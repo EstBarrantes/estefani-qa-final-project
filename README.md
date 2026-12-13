@@ -11,6 +11,10 @@ Proyecto final de QA Automation para TestYard y Toolshop. Incluye pruebas de API
 - Validar las respuestas de las APIs y los flujos principales de ambas aplicaciones.
 - Ejecutar las pruebas automáticamente en GitHub Actions y conservar sus resultados.
 
+## Documentación
+
+- La documentación se encuentra en la carpeta docs
+
 ## Tecnologías utilizadas
 
 JavaScript, Node.js, Postman, Newman, Playwright y GitHub Actions.
@@ -39,6 +43,8 @@ TOOLSHOP_PASSWORD=<contraseña de la cuenta demo de Toolshop>
 ```
 
 En GitHub, configura `TESTYARD_SANDBOX_ID` como variable del repositorio y `TOOLSHOP_EMAIL` y `TOOLSHOP_PASSWORD` como secretos de Actions.
+
+Newman y Playwright usan las mismas credenciales de Toolshop. Para ejecutar TS-06 desde Postman, asigna los valores locales de `TOOLSHOP_EMAIL` y `TOOLSHOP_PASSWORD` en el ambiente Toolshop.
 
 ## Cómo ejecutar Newman
 

@@ -4,6 +4,10 @@ values:
     value: ''
   - key: token
     value: ''
+  - key: TOOLSHOP_EMAIL
+    value: ''
+  - key: TOOLSHOP_PASSWORD
+    value: ''
   - key: product_id
     value: ''
   - key: product_name

@@ -3,14 +3,17 @@ url: "{{base_url}}/users/login"
 method: POST
 body:
   type: json
-  content: "{\r
-
-    \  \"email\": \"customer@practicesoftwaretesting.com\",\r
-
-    \  \"password\": \"welcome01\"\r
-
-    }"
+  content: "{{toolshop_login_body}}"
 scripts:
+  - type: beforeRequest
+    code: |
+      const email = pm.environment.get("TOOLSHOP_EMAIL");
+      const password = pm.environment.get("TOOLSHOP_PASSWORD");
+      if (!email || !password) {
+          throw new Error("Configura TOOLSHOP_EMAIL y TOOLSHOP_PASSWORD en el ambiente Toolshop.");
+      }
+      pm.variables.set("toolshop_login_body", JSON.stringify({ email, password }));
+    language: text/javascript
   - type: afterResponse
     code: |
       pm.test("TS-06 - Iniciar sesión correctamente", function () {
