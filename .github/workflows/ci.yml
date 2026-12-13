@@ -25,119 +25,22 @@ jobs:
         run: npm ci
 
       - name: Install Chromium for Playwright
+        id: install_chromium
         run: npx playwright install --with-deps chromium
 
-      - name: Run Newman TestYard API tests
-        id: newman_testyard
-        continue-on-error: true
+      - name: Run Newman API tests
         env:
           TESTYARD_SANDBOX_ID: ${{ vars.TESTYARD_SANDBOX_ID }}
-        run: |
-          mkdir -p reports/newman
-          npx newman run newman/api-tests.postman_collection.json \
-            --folder "TestYard API" \
-            -e newman/TestYard.postman_environment.json \
-            --env-var "sandbox_id=$TESTYARD_SANDBOX_ID" \
-            --reporters cli,junit \
-            --reporter-junit-export reports/newman/testyard-results.xml
+        run: npm run test:newman
 
-      - name: Run Newman Toolshop API tests
-        id: newman_toolshop
-        continue-on-error: true
-        run: |
-          mkdir -p reports/newman
-          npx newman run newman/api-tests.postman_collection.json \
-            --folder "Toolshop API" \
-            -e newman/Toolshop.postman_environment.json \
-            --reporters cli,junit \
-            --reporter-junit-export reports/newman/toolshop-results.xml
-
-      - name: Run Playwright API tests
-        id: playwright_api
-        continue-on-error: true
+      - name: Run Playwright API and UI tests
+        if: ${{ !cancelled() && steps.install_chromium.outcome == 'success' }}
         env:
           TESTYARD_SANDBOX_ID: ${{ vars.TESTYARD_SANDBOX_ID }}
-          PLAYWRIGHT_HTML_OUTPUT_DIR: reports/playwright-api
-        run: npx playwright test tests/api --config=playwright.config.js --workers=1 --output=reports/test-results-api
-
-      - name: Run Playwright UI tests (TestYard)
-        id: playwright_ui_testyard
-        continue-on-error: true
-        env:
-          PLAYWRIGHT_HTML_OUTPUT_DIR: reports/playwright-ui/testyard
-        run: npx playwright test tests/ui/testyard-ui.spec.js --config=playwright.config.js --workers=1 --output=reports/test-results-ui/testyard
-
-      - name: Check out Toolshop for isolated UI tests
-        uses: actions/checkout@v6
-        with:
-          repository: testsmith-io/practice-software-testing
-          path: toolshop-app
-          persist-credentials: false
-
-      - name: Start isolated Toolshop
-        id: toolshop_setup
-        continue-on-error: true
-        working-directory: toolshop-app
-        shell: bash
-        env:
-          SPRINT: sprint5
-          DISABLE_LOGGING: "false"
-        run: |
-          compose=(docker compose -f docker-compose.prod.yml -f ../.github/docker/toolshop-ci.yml)
-          products_json="$RUNNER_TEMP/toolshop-products.json"
-          docker_log="$GITHUB_WORKSPACE/reports/toolshop-startup.log"
-          mkdir -p "$(dirname "$docker_log")"
-
-          collect_diagnostics_on_failure() {
-            local status=$?
-            if (( status != 0 )); then
-              echo 'Toolshop UI was not run because the environment did not start.' >> "$GITHUB_STEP_SUMMARY"
-              {
-                "${compose[@]}" ps --all || true
-                "${compose[@]}" logs --no-color --tail 100 web laravel-api mariadb angular-ui || true
-              } 2>&1 | tee "$docker_log"
-            fi
-          }
-          trap collect_diagnostics_on_failure EXIT
-
-          "${compose[@]}" up --pull missing -d mariadb laravel-api angular-ui web
-
-          for attempt in $(seq 1 30); do
-            if "${compose[@]}" exec -T laravel-api php artisan migrate:fresh --seed; then
-              break
-            fi
-            if [ "$attempt" -eq 30 ]; then
-              echo '::error::Toolshop database migrations or seed did not complete.'
-              exit 1
-            fi
-            sleep 5
-          done
-
-          for attempt in $(seq 1 30); do
-            if status=$(curl --silent --show-error --max-time 5 \
-                 --output "$products_json" --write-out '%{http_code}' http://localhost:8091/products) &&
-               [ "$status" = 200 ] &&
-               jq -e '.data | type == "array" and length > 0' "$products_json" > /dev/null &&
-               curl --fail --silent --show-error --max-time 5 http://localhost:4200/ > /dev/null; then
-              echo "Toolshop is ready: /products returned HTTP 200 with $(jq '.data | length' "$products_json") products."
-              exit 0
-            fi
-            sleep 5
-          done
-          echo '::error::Toolshop did not become ready. Expected a catalog at localhost:8091/products and the UI at localhost:4200.'
-          exit 1
-
-      - name: Run Playwright UI tests (Toolshop)
-        id: playwright_ui_toolshop
-        if: steps.toolshop_setup.outcome == 'success'
-        continue-on-error: true
-        env:
           TOOLSHOP_EMAIL: ${{ secrets.TOOLSHOP_EMAIL }}
           TOOLSHOP_PASSWORD: ${{ secrets.TOOLSHOP_PASSWORD }}
-          TOOLSHOP_BASE_URL: http://localhost:4200
-          TOOLSHOP_API_BASE_URL: http://localhost:8091
-          PLAYWRIGHT_HTML_OUTPUT_DIR: reports/playwright-ui/toolshop
-        run: npx playwright test tests/ui/toolshop-ui.spec.js --config=playwright.config.js --workers=1 --output=reports/test-results-ui/toolshop
+          PLAYWRIGHT_HTML_OUTPUT_DIR: reports/playwright
+        run: npm test -- --workers=1 --output=reports/test-results
 
       - name: Upload test reports
         if: always()
@@ -147,19 +50,3 @@ jobs:
           path: reports/
           if-no-files-found: warn
           retention-days: 7
-
-      - name: Mark job failed if a suite failed
-        if: always()
-        run: |
-          for result in \
-            "${{ steps.newman_testyard.outcome }}" \
-            "${{ steps.newman_toolshop.outcome }}" \
-            "${{ steps.playwright_api.outcome }}" \
-            "${{ steps.playwright_ui_testyard.outcome }}" \
-            "${{ steps.toolshop_setup.outcome }}" \
-            "${{ steps.playwright_ui_toolshop.outcome }}"; do
-            if [ "$result" != "success" ]; then
-              echo "At least one test suite did not pass (outcome: $result)."
-              exit 1
-            fi
-          done

@@ -1,14 +1,9 @@
-import {
-  TOOLSHOP_BASE_URL,
-  TOOLSHOP_API_BASE_URL,
-  assertToolshopAccessible,
-} from "./toolshopAccess.js";
-
 export class ToolshopHomePage {
   constructor(page) {
     this.page = page;
-    this.catalogHeading = page.getByRole("heading", {
+    this.homeLink = page.getByRole("link", {
       name: "Practice Software Testing - Toolshop",
+      exact: true,
     });
     this.productCards = page.locator('a[data-test^="product-"]');
     this.searchInput = page.locator('[data-test="search-query"]');
@@ -20,31 +15,27 @@ export class ToolshopHomePage {
   }
 
   waitForProductsResponse(pathname = "/products") {
-    const expected = new URL(pathname, TOOLSHOP_API_BASE_URL);
     return this.page.waitForResponse((response) => {
       const url = new URL(response.url());
-      return url.origin === expected.origin && url.pathname === expected.pathname;
+      return url.origin === "https://api.practicesoftwaretesting.com" && url.pathname === pathname;
     });
   }
 
   async open() {
-    const responsePromise = this.waitForProductsResponse();
-    void responsePromise.catch(() => {});
-    await this.page.goto(TOOLSHOP_BASE_URL);
-    await assertToolshopAccessible(this.page);
-    try {
-      return await responsePromise;
-    } catch (error) {
-      await assertToolshopAccessible(this.page);
-      throw error;
-    }
+    const [response] = await Promise.all([
+      this.waitForProductsResponse(),
+      this.page.goto("https://practicesoftwaretesting.com/"),
+    ]);
+    return response;
   }
 
   async searchProduct(term) {
     await this.searchInput.fill(term);
-    const responsePromise = this.waitForProductsResponse("/products/search");
-    await this.searchButton.click();
-    return responsePromise;
+    const [response] = await Promise.all([
+      this.waitForProductsResponse("/products/search"),
+      this.searchButton.click(),
+    ]);
+    return response;
   }
 
   async selectSpanish() {
@@ -53,9 +44,11 @@ export class ToolshopHomePage {
   }
 
   async filterHammerCategory() {
-    const responsePromise = this.waitForProductsResponse();
-    await this.hammerCategory.check();
-    return responsePromise;
+    const [response] = await Promise.all([
+      this.waitForProductsResponse(),
+      this.hammerCategory.check(),
+    ]);
+    return response;
   }
 
   async productTexts() {

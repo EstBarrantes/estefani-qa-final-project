@@ -1,5 +1,3 @@
-import { TOOLSHOP_BASE_URL, assertToolshopAccessible } from "./toolshopAccess.js";
-
 export class ToolshopLoginPage {
   constructor(page) {
     this.page = page;
@@ -12,14 +10,7 @@ export class ToolshopLoginPage {
   }
 
   async open() {
-    await this.page.goto(new URL("/auth/login", TOOLSHOP_BASE_URL).href);
-    await assertToolshopAccessible(this.page);
-    try {
-      await this.email.waitFor({ state: "visible" });
-    } catch (error) {
-      await assertToolshopAccessible(this.page);
-      throw error;
-    }
+    await this.page.goto("https://practicesoftwaretesting.com/auth/login");
   }
 
   async signIn(email, password) {

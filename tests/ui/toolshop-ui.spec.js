@@ -18,7 +18,7 @@ async function expectCatalogMatchesResponse(home, response) {
 test("TS-UI-01 Abrir catálogo", async ({ page }) => {
   const home = new ToolshopHomePage(page);
   const response = await home.open();
-  await expect(home.catalogHeading).toBeVisible();
+  await expect(home.homeLink).toBeVisible();
   const products = await expectCatalogMatchesResponse(home, response);
   console.log(`Catálogo: ${products.length} productos visibles.`);
 });
@@ -57,7 +57,7 @@ test("TS-UI-04 Iniciar sesión correctamente", async ({ page }) => {
   const email = process.env.TOOLSHOP_EMAIL;
   const password = process.env.TOOLSHOP_PASSWORD;
   if (!email || !password) {
-    throw new Error("Define TOOLSHOP_EMAIL y TOOLSHOP_PASSWORD en .env.");
+    throw new Error("Define TOOLSHOP_EMAIL y TOOLSHOP_PASSWORD en el entorno de prueba.");
   }
 
   const login = new ToolshopLoginPage(page);
