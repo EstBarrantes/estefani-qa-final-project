@@ -31,6 +31,8 @@ jobs:
       - name: Run Newman API tests
         env:
           TESTYARD_SANDBOX_ID: ${{ vars.TESTYARD_SANDBOX_ID }}
+          TOOLSHOP_EMAIL: ${{ secrets.TOOLSHOP_EMAIL }}
+          TOOLSHOP_PASSWORD: ${{ secrets.TOOLSHOP_PASSWORD }}
         run: npm run test:newman
 
       - name: Run Playwright API and UI tests
