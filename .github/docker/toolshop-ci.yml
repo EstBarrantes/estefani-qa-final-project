@@ -1,0 +1,13 @@
+services:
+  web:
+    image: nginx:1.30.9-alpine
+    platform: linux/amd64
+    volumes:
+      # Compose resolves this path from the upstream docker-compose.prod.yml.
+      - type: bind
+        source: ./_docker/vhost.conf
+        target: /etc/nginx/conf.d/default.conf
+        read_only: true
+        bind:
+          create_host_path: false
+      - laravel-app-code:/var/www:ro
