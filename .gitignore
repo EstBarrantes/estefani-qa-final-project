@@ -6,4 +6,4 @@ reports/*.xml
 /reports/
 playwright/.cache/ 
 
-/docs/
+

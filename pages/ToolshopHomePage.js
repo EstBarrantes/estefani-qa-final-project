@@ -12,21 +12,36 @@ export class ToolshopHomePage {
     this.emptyResult = page.getByText(/no products found|no se encontraron productos/i);
     this.languageButton = page.locator('[data-test="language-select"]');
     this.spanishOption = page.locator('[data-test="lang-es"]');
-  }
-
-  waitForProductsResponse(pathname = "/products") {
-    return this.page.waitForResponse((response) => {
-      const url = new URL(response.url());
-      return url.origin === "https://api.practicesoftwaretesting.com" && url.pathname === pathname;
+    this.cloudflareChallenge = page.getByRole("heading", {
+      name: "Performing security verification",
+      exact: true,
     });
   }
 
+  isProductsResponse(response, pathname = "/products") {
+    const url = new URL(response.url());
+    return url.origin === "https://api.practicesoftwaretesting.com" && url.pathname === pathname;
+  }
+
+  waitForProductsResponse(pathname = "/products") {
+    return this.page.waitForResponse((response) => this.isProductsResponse(response, pathname));
+  }
+
   async open() {
-    const [response] = await Promise.all([
-      this.waitForProductsResponse(),
-      this.page.goto("https://practicesoftwaretesting.com/"),
-    ]);
-    return response;
+    let productsResponse;
+    const captureProductsResponse = (response) => {
+      if (this.isProductsResponse(response)) productsResponse = response;
+    };
+
+    this.page.on("response", captureProductsResponse);
+    try {
+      await this.page.goto("https://practicesoftwaretesting.com/");
+    } finally {
+      this.page.off("response", captureProductsResponse);
+    }
+
+    if (await this.cloudflareChallenge.isVisible()) return null;
+    return productsResponse ?? this.waitForProductsResponse();
   }
 
   async searchProduct(term) {
